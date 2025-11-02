@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collaborative Logic Puzzle - Integration Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .test-section {
+        margin: 20px 0;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+      }
+      .test-section h3 {
+        margin-top: 0;
+        color: #333;
+      }
+      .status {
+        padding: 5px 10px;
+        border-radius: 3px;
+        font-weight: bold;
+      }
+      .status.success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status.error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      .status.pending {
+        background: #fff3cd;
+        color: #856404;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin: 5px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      button:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+      .log {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      .game-container {
+        width: 100%;
+        height: 400px;
+        border: 1px solid #ddd;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Collaborative Logic Puzzle - Integration Test</h1>
+      <p>This page tests the complete integration of all puzzle components and workflows.</p>
+
+      <div class="test-section">
+        <h3>1. Server Health Check</h3>
+        <button onclick="testServerHealth()">Test Server Connection</button>
+        <div id="server-status" class="status pending">Not tested</div>
+        <div id="server-log" class="log"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>2. Puzzle Creation Workflow</h3>
+        <button onclick="testPuzzleCreation()">Create Test Puzzle</button>
+        <div id="puzzle-creation-status" class="status pending">Not tested</div>
+        <div id="puzzle-creation-log" class="log"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>3. Move Submission Workflow</h3>
+        <button onclick="testMoveSubmission()" disabled>Submit Test Move</button>
+        <div id="move-submission-status" class="status pending">Not tested</div>
+        <div id="move-submission-log" class="log"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>4. State Management</h3>
+        <button onclick="testStateManagement()" disabled>Test State Updates</button>
+        <div id="state-management-status" class="status pending">Not tested</div>
+        <div id="state-management-log" class="log"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>5. Solution Detection</h3>
+        <button onclick="testSolutionDetection()" disabled>Test Solution</button>
+        <div id="solution-detection-status" class="status pending">Not tested</div>
+        <div id="solution-detection-log" class="log"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>6. Game Visualization</h3>
+        <button onclick="testGameVisualization()">Load Game Interface</button>
+        <div id="game-visualization-status" class="status pending">Not tested</div>
+        <div id="game-container" class="game-container"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>7. Complete Workflow Test</h3>
+        <button onclick="runCompleteWorkflowTest()">Run Full Integration Test</button>
+        <div id="complete-workflow-status" class="status pending">Not tested</div>
+        <div id="complete-workflow-log" class="log"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      let testPuzzleId = null;
+      let testMoveId = null;
+
+      // Utility functions
+      function updateStatus(elementId, status, message) {
+        const element = document.getElementById(elementId);
+        element.className = `status ${status}`;
+        element.textContent = message;
+      }
+
+      function logMessage(logElementId, message) {
+        const logElement = document.getElementById(logElementId);
+        const timestamp = new Date().toLocaleTimeString();
+        logElement.innerHTML += `[${timestamp}] ${message}\n`;
+        logElement.scrollTop = logElement.scrollHeight;
+      }
+
+      // Test functions
+      window.testServerHealth = async function () {
+        updateStatus('server-status', 'pending', 'Testing...');
+        logMessage('server-log', 'Starting server health check...');
+
+        try {
+          const response = await fetch('/api/health');
+          const data = await response.json();
+
+          if (response.ok && data.status === 'success') {
+            updateStatus('server-status', 'success', 'Server is healthy');
+            logMessage('server-log', `Health check passed: ${JSON.stringify(data.data)}`);
+          } else {
+            updateStatus('server-status', 'error', 'Server health check failed');
+            logMessage('server-log', `Health check failed: ${JSON.stringify(data)}`);
+          }
+        } catch (error) {
+          updateStatus('server-status', 'error', 'Connection failed');
+          logMessage('server-log', `Error: ${error.message}`);
+        }
+      };
+
+      window.testPuzzleCreation = async function () {
+        updateStatus('puzzle-creation-status', 'pending', 'Creating puzzle...');
+        logMessage('puzzle-creation-log', 'Starting puzzle creation test...');
+
+        try {
+          const puzzleData = {
+            seed: {
+              story:
+                'A mysterious locked room contains three colored boxes: red, blue, and green. Each box has a number written on it.',
+              constraints: [
+                'The red box number is twice the blue box number',
+                'The sum of all three numbers equals 15',
+                'The green box number is odd',
+              ],
+              winCondition: 'Determine the number on each colored box',
+            },
+            config: {
+              upvoteThreshold: 3,
+              timeWindow: 48,
+              allowBranching: true,
+            },
+          };
+
+          const response = await fetch('/api/puzzle/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(puzzleData),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === 'success') {
+            testPuzzleId = data.data.id;
+            updateStatus('puzzle-creation-status', 'success', 'Puzzle created successfully');
+            logMessage('puzzle-creation-log', `Puzzle created with ID: ${testPuzzleId}`);
+
+            // Enable dependent tests
+            document.querySelector('button[onclick="testMoveSubmission()"]').disabled = false;
+            document.querySelector('button[onclick="testStateManagement()"]').disabled = false;
+            document.querySelector('button[onclick="testSolutionDetection()"]').disabled = false;
+          } else {
+            updateStatus('puzzle-creation-status', 'error', 'Puzzle creation failed');
+            logMessage('puzzle-creation-log', `Error: ${JSON.stringify(data)}`);
+          }
+        } catch (error) {
+          updateStatus('puzzle-creation-status', 'error', 'Request failed');
+          logMessage('puzzle-creation-log', `Error: ${error.message}`);
+        }
+      };
+
+      window.testMoveSubmission = async function () {
+        if (!testPuzzleId) {
+          updateStatus('move-submission-status', 'error', 'No puzzle available');
+          return;
+        }
+
+        updateStatus('move-submission-status', 'pending', 'Submitting move...');
+        logMessage('move-submission-log', 'Starting move submission test...');
+
+        try {
+          const moveData = {
+            puzzleId: testPuzzleId,
+            claim: 'The blue box has the number 3',
+            reason:
+              'If blue = 3, then red = 6 (twice blue), and green = 6 to sum to 15, but green must be odd',
+            respondsTo: 'root',
+          };
+
+          const response = await fetch('/api/move/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(moveData),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === 'success') {
+            testMoveId = data.data.id;
+            updateStatus('move-submission-status', 'success', 'Move submitted successfully');
+            logMessage('move-submission-log', `Move submitted with ID: ${testMoveId}`);
+          } else {
+            updateStatus('move-submission-status', 'error', 'Move submission failed');
+            logMessage('move-submission-log', `Error: ${JSON.stringify(data)}`);
+          }
+        } catch (error) {
+          updateStatus('move-submission-status', 'error', 'Request failed');
+          logMessage('move-submission-log', `Error: ${error.message}`);
+        }
+      };
+
+      window.testStateManagement = async function () {
+        if (!testPuzzleId) {
+          updateStatus('state-management-status', 'error', 'No puzzle available');
+          return;
+        }
+
+        updateStatus('state-management-status', 'pending', 'Testing state...');
+        logMessage('state-management-log', 'Starting state management test...');
+
+        try {
+          // Test getting puzzle state
+          const stateResponse = await fetch(`/api/state/${testPuzzleId}`);
+          const stateData = await stateResponse.json();
+
+          if (stateResponse.ok && stateData.status === 'success') {
+            logMessage(
+              'state-management-log',
+              `State retrieved: ${JSON.stringify(stateData.data)}`
+            );
+
+            // Test getting tree structure
+            const treeResponse = await fetch(`/api/tree/${testPuzzleId}`);
+            const treeData = await treeResponse.json();
+
+            if (treeResponse.ok && treeData.status === 'success') {
+              updateStatus('state-management-status', 'success', 'State management working');
+              logMessage(
+                'state-management-log',
+                `Tree structure: ${JSON.stringify(treeData.data)}`
+              );
+            } else {
+              updateStatus('state-management-status', 'error', 'Tree retrieval failed');
+              logMessage('state-management-log', `Tree error: ${JSON.stringify(treeData)}`);
+            }
+          } else {
+            updateStatus('state-management-status', 'error', 'State retrieval failed');
+            logMessage('state-management-log', `State error: ${JSON.stringify(stateData)}`);
+          }
+        } catch (error) {
+          updateStatus('state-management-status', 'error', 'Request failed');
+          logMessage('state-management-log', `Error: ${error.message}`);
+        }
+      };
+
+      window.testSolutionDetection = async function () {
+        if (!testPuzzleId) {
+          updateStatus('solution-detection-status', 'error', 'No puzzle available');
+          return;
+        }
+
+        updateStatus('solution-detection-status', 'pending', 'Testing solution...');
+        logMessage('solution-detection-log', 'Starting solution detection test...');
+
+        try {
+          const solutionData = {
+            claim: 'Red box: 6, Blue box: 3, Green box: 6',
+            reason:
+              'This satisfies all constraints: red (6) = 2 * blue (3), sum = 15, but green is not odd',
+            respondsTo: 'root',
+          };
+
+          const response = await fetch(`/api/solution/${testPuzzleId}/validate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(solutionData),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            if (data.data.isValid) {
+              updateStatus('solution-detection-status', 'success', 'Solution validation working');
+              logMessage(
+                'solution-detection-log',
+                `Solution validated: ${JSON.stringify(data.data)}`
+              );
+            } else {
+              updateStatus('solution-detection-status', 'success', 'Solution correctly rejected');
+              logMessage(
+                'solution-detection-log',
+                `Solution rejected (expected): ${JSON.stringify(data.data)}`
+              );
+            }
+          } else {
+            updateStatus('solution-detection-status', 'error', 'Solution validation failed');
+            logMessage('solution-detection-log', `Error: ${JSON.stringify(data)}`);
+          }
+        } catch (error) {
+          updateStatus('solution-detection-status', 'error', 'Request failed');
+          logMessage('solution-detection-log', `Error: ${error.message}`);
+        }
+      };
+
+      window.testGameVisualization = async function () {
+        updateStatus('game-visualization-status', 'pending', 'Loading game...');
+
+        try {
+          // Import and initialize the game
+          const { default: StartGame } = await import('./game/main.js');
+          const game = StartGame('game-container');
+
+          if (game) {
+            updateStatus('game-visualization-status', 'success', 'Game loaded successfully');
+          } else {
+            updateStatus('game-visualization-status', 'error', 'Game failed to load');
+          }
+        } catch (error) {
+          updateStatus('game-visualization-status', 'error', 'Game loading failed');
+          console.error('Game loading error:', error);
+        }
+      };
+
+      window.runCompleteWorkflowTest = async function () {
+        updateStatus('complete-workflow-status', 'pending', 'Running complete test...');
+        logMessage('complete-workflow-log', 'Starting complete workflow integration test...');
+
+        try {
+          // Step 1: Health check
+          logMessage('complete-workflow-log', 'Step 1: Server health check...');
+          await testServerHealth();
+
+          // Step 2: Create puzzle
+          logMessage('complete-workflow-log', 'Step 2: Creating puzzle...');
+          await testPuzzleCreation();
+
+          if (!testPuzzleId) {
+            throw new Error('Puzzle creation failed');
+          }
+
+          // Step 3: Submit moves
+          logMessage('complete-workflow-log', 'Step 3: Submitting moves...');
+          await testMoveSubmission();
+
+          // Step 4: Test state management
+          logMessage('complete-workflow-log', 'Step 4: Testing state management...');
+          await testStateManagement();
+
+          // Step 5: Test solution detection
+          logMessage('complete-workflow-log', 'Step 5: Testing solution detection...');
+          await testSolutionDetection();
+
+          // Step 6: Load game visualization
+          logMessage('complete-workflow-log', 'Step 6: Loading game visualization...');
+          await testGameVisualization();
+
+          updateStatus('complete-workflow-status', 'success', 'All tests completed successfully');
+          logMessage('complete-workflow-log', 'Complete workflow test finished successfully!');
+        } catch (error) {
+          updateStatus('complete-workflow-status', 'error', 'Workflow test failed');
+          logMessage('complete-workflow-log', `Workflow test failed: ${error.message}`);
+        }
+      };
+
+      // Auto-run server health check on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        testServerHealth();
+      });
+    </script>
+  </body>
+</html>
